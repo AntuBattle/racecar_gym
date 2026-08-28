@@ -81,13 +81,13 @@ class MultiAgentRaceEnv(gymnasium.Env):
         else:
             mode = 'grid'
 
-        observations = {}
         for agent in self._scenario.agents.values():
-            obs = agent.reset(self._scenario.world.get_starting_position(agent=agent, mode=mode))
-            observations[agent.id] = obs
+            agent.reset(self._scenario.world.get_starting_position(agent=agent, mode=mode))
         self._scenario.world.update()
         state = self._scenario.world.state()
+        observations = {}
         for agent in self._scenario.agents.values():
+            observations[agent.id] = agent.observe()
             observations[agent.id]['time'] = np.array(state[agent.id]['time'], dtype=np.float32)
         return observations, state
 
@@ -99,3 +99,6 @@ class MultiAgentRaceEnv(gymnasium.Env):
             mode = self._render_mode.replace('rgb_array_', '')
             agent = options.pop('agent')
             return self._scenario.world.render(agent_id=agent, mode=mode, **options)
+
+    def close(self):
+        self._scenario.world.close()
