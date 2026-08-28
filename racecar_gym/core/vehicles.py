@@ -25,6 +25,10 @@ class Vehicle(ABC):
         for sensor in self.sensors:
             sensor.seed(np_random)
 
+    def stop(self) -> None:
+        for actuator in self.actuators.values():
+            actuator.stop()
+
     @property
     @abstractmethod
     def id(self) -> Any:
